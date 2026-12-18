@@ -5,7 +5,9 @@ import { createStore, useStore } from "./store";
 const STORAGE_KEY = "agent.serverUrl";
 
 /** The address a fresh install starts with; the owner can change it on the Config screen. */
-const DEFAULT_SERVER_URL = "https://agent.fabriciolr.online";
+const DEFAULT_SERVER_URL =
+  process.env.EXPO_PUBLIC_DEFAULT_SERVER_URL?.trim().replace(/\/+$/, "") ||
+  "https://agent.fabriciolr.online";
 
 interface ServerState {
   /** Where the agent lives, without a trailing slash; null until one is saved. */
