@@ -1,9 +1,10 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, type TextInputInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { type ChatFiles, ChatFilesContext } from "@/components/chat/Attachments";
 import { Message } from "@/components/chat/Message";
 import type { ChatItem } from "@/components/chat/types";
 import { EmptyState, HeaderActions } from "@/components/native";
@@ -40,6 +41,16 @@ export default function ChatScreen() {
   const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
+  const [files, setFiles] = useState<ChatFiles>({ loaded: false, byId: {} });
+
+  // What the agent knows about this chat's images, recordings and documents.
+  const loadFiles = useCallback((chatId: string) => {
+    api.artifacts
+      .list({ conversation_id: chatId, limit: 200 })
+      .then((list) => setFiles({ loaded: true, byId: Object.fromEntries(list.map((file) => [file.id.toLowerCase(), file])) }))
+      // Without the list, files are still shown from what each reply says about them.
+      .catch(() => {});
+  }, []);
 
   // A chat this screen created itself is already on screen: its new address must not reload it.
   const createdHere = useRef<string | null>(null);
@@ -50,6 +61,7 @@ export default function ChatScreen() {
     if (id === NEW || id === createdHere.current) return;
     let current = true;
     setLoad({ state: "loading" });
+    loadFiles(id);
     api.conversations
       .get(id)
       .then((chat) => {
@@ -64,7 +76,7 @@ export default function ChatScreen() {
     return () => {
       current = false;
     };
-  }, [id, attempt]);
+  }, [id, attempt, loadFiles]);
 
   // Leaving the screen stops listening; the agent keeps the finished reply for the next visit.
   useEffect(() => () => reply.current?.abort(), []);
@@ -131,6 +143,7 @@ export default function ChatScreen() {
         }));
       }
       patchConversation(target, { updated_at: new Date().toISOString() });
+      loadFiles(target);
     } catch (e) {
       patch((item) => ({ ...item, pending: false, error: explain(e), retry: { text: content, questionId } }));
     } finally {
@@ -186,15 +199,17 @@ export default function ChatScreen() {
           </Text>
         </Pressable>
       ) : (
-        <FlatList
-          inverted
-          data={newestFirst}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <Message item={item} onRetry={retry} />}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
-          contentContainerStyle={{ ...readable, paddingHorizontal: 16, paddingVertical: 16, gap: 12 }}
-        />
+        <ChatFilesContext.Provider value={files}>
+          <FlatList
+            inverted
+            data={newestFirst}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => <Message item={item} onRetry={retry} />}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+            contentContainerStyle={{ ...readable, paddingHorizontal: 16, paddingVertical: 16, gap: 12 }}
+          />
+        </ChatFilesContext.Provider>
       )}
 
       <View className="bg-background px-inset pt-stack" style={{ paddingBottom: Math.max(insets.bottom, 8) }}>

@@ -112,6 +112,21 @@ async function request<T>(method: string, path: string, options: RequestOptions 
   }
 }
 
+async function requestText(path: string): Promise<string> {
+  const url = buildUrl(path, {});
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw await failure(response);
+    return await response.text();
+  } catch (error) {
+    throw error instanceof ApiError ? error : new ApiError("offline");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function resource<Out, Create, Update>(path: string) {
   return {
     list: (query?: Query) => request<Out[]>("GET", path, { query }),
@@ -157,6 +172,10 @@ export const api = {
     remove: (id: string) => request<void>("DELETE", `/api/artifacts/${id}`),
     /** Address of the file itself, for an image or a player. */
     fileUrl: (id: string) => buildUrl(`/api/artifacts/${id}`, {}),
+    /** Address that saves the file under its own name when opened in a browser. */
+    downloadUrl: (id: string) => buildUrl(`/api/artifacts/${id}/download`, {}),
+    /** The words of a text document. */
+    text: (id: string) => requestText(`/api/artifacts/${id}`),
   },
 };
 
