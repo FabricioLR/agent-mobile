@@ -10,39 +10,49 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 // One device pixel: the width of every separator line (`border-hairline`, `h-hairline` in classes).
 export const hairline = StyleSheet.hairlineWidth;
 
+// The idea: your agent's console in your pocket; what it did is shown as it works, line by line.
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
+    background: "#f6f6f8",
+    foreground: "#111114",
     card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
+    cardForeground: "#111114",
+    primary: "#4f39f6",
     primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
+    secondary: "#ebebf0",
+    secondaryForeground: "#111114",
+    muted: "#ebebf0",
+    mutedForeground: "#5d5d66",
     destructive: "#d70015",
     destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    border: "#e4e4e9",
+    input: "#ebebf0",
+    // The accent where it is read as small text or a glyph on the ground, such as the selected tab.
+    accentText: "#4f39f6",
+    // Finished work: the "completed" mark on a step the agent ran.
+    positive: "#0b7a53",
+    // Needs a look: a degraded service.
+    caution: "#9a5b00",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
+    background: "#09090b",
+    foreground: "#fafafa",
+    card: "#18181b",
+    cardForeground: "#fafafa",
+    primary: "#5b47f7",
+    primaryForeground: "#ffffff",
+    secondary: "#27272a",
+    secondaryForeground: "#fafafa",
+    muted: "#27272a",
+    mutedForeground: "#a1a1aa",
     destructive: "#ff453a",
     destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    border: "#27272a",
+    input: "#1f1f23",
+    accentText: "#a89dff",
+    positive: "#34d399",
+    caution: "#fbbf24",
   },
 } as const;
 

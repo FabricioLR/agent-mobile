@@ -1,17 +1,26 @@
 {
   "expo": {
-    "name": "Untitled",
+    "name": "Personal Agent",
     "slug": "p2f633bead24c4d04aaabfcc0bb85e861",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "p2f633bead24c4d04aaabfcc0bb85e861",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
-      "bundleIdentifier": "app.p2f633bead24c4d04aaabfcc0bb85e861"
+      "bundleIdentifier": "app.p2f633bead24c4d04aaabfcc0bb85e861",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
     },
     "web": {
       "bundler": "metro",
@@ -24,7 +33,15 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
     ],
     "android": {
       "package": "app.p2f633bead24c4d04aaabfcc0bb85e861"
